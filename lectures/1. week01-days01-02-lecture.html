@@ -1,0 +1,1242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Week 1 · Days 1–2 — From TypeScript to Rust</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;1,8..60,400&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+<style>
+  :root{
+    --paper:#F2F1EC;
+    --paper-2:#EAE7DF;
+    --ink:#211C18;
+    --ink-soft:#4A433C;
+    --ink-faint:#8A8175;
+    --rust:#C2410C;
+    --oxide:#7C2D12;
+    --steel:#334155;
+    --steel-soft:#64748B;
+    --line:#D9D3C7;
+    --line-strong:#C6BEAE;
+    --code-bg:#1C1917;
+    --code-fg:#E7E2DB;
+    --ok:#15803D;
+    --info:#1D4ED8;
+    --err:#B91C1C;
+    --maxprose:73ch;
+    --maxwide:880px;
+    --gut-blue:#4C7DF0;
+    --diag-err:#FF6B6B;
+    --diag-warn:#F2C14E;
+    --diag-help:#5BD1C9;
+    --diag-caret:#FF6B6B;
+    --diag-fg:#D7D0C6;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:"Source Serif 4", Georgia, serif;
+    font-size:18.5px;
+    line-height:1.66;
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+  }
+
+  /* progress rail */
+  .progress{position:fixed;top:0;left:0;height:3px;width:0%;
+    background:linear-gradient(90deg,var(--oxide),var(--rust));z-index:100}
+
+  /* layout */
+  .shell{display:grid;grid-template-columns:minmax(0,1fr);max-width:1180px;margin:0 auto}
+  @media(min-width:1080px){
+    .shell{grid-template-columns:248px minmax(0,1fr);column-gap:48px;padding-left:24px}
+  }
+
+  /* sidebar TOC */
+  .toc{display:none}
+  @media(min-width:1080px){
+    .toc{display:block;position:sticky;top:0;align-self:start;height:100vh;overflow-y:auto;
+      padding:40px 8px 40px 0;font-family:"Space Grotesk",sans-serif}
+  }
+  .toc__brand{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--rust);
+    font-weight:600;margin-bottom:6px}
+  .toc__title{font-size:15px;color:var(--ink);font-weight:600;line-height:1.3;margin-bottom:22px}
+  .toc a{display:block;text-decoration:none;color:var(--ink-faint);font-size:13.5px;
+    padding:3px 0 3px 14px;border-left:2px solid transparent;line-height:1.35;transition:color .15s,border-color .15s}
+  .toc a:hover{color:var(--ink)}
+  .toc a.toc-day{color:var(--ink);font-weight:600;margin-top:16px;padding-left:0;border:0;font-size:13px;
+    text-transform:uppercase;letter-spacing:.08em}
+  .toc a.active{color:var(--rust);border-left-color:var(--rust)}
+  .toc:focus-within a:focus-visible{outline:2px solid var(--rust);outline-offset:2px}
+
+  main{min-width:0;padding:0 22px 120px}
+  @media(min-width:1080px){main{padding:0 40px 140px 0}}
+
+  .wrap{max-width:var(--maxwide);margin:0 auto}
+  .prose{max-width:var(--maxprose)}
+
+  /* ---------- HERO ---------- */
+  .hero{padding:64px 0 26px;max-width:var(--maxwide);margin:0 auto}
+  .hero__eyebrow{font-family:"Space Grotesk",sans-serif;font-size:13px;letter-spacing:.22em;
+    text-transform:uppercase;color:var(--rust);font-weight:600;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+  .hero__eyebrow .dash{width:34px;height:1px;background:var(--line-strong)}
+  .hero h1{font-family:"Space Grotesk",sans-serif;font-weight:700;letter-spacing:-.02em;
+    font-size:clamp(34px,6vw,58px);line-height:1.02;margin:.42em 0 .28em;color:var(--ink)}
+  .hero h1 em{font-style:normal;color:var(--rust)}
+  .hero__lede{font-size:clamp(19px,2.4vw,23px);color:var(--ink-soft);max-width:60ch;line-height:1.5;margin:0}
+  .hero__meta{display:flex;gap:10px;flex-wrap:wrap;margin-top:30px;font-family:"JetBrains Mono",monospace;font-size:12.5px}
+  .chip{border:1px solid var(--line-strong);border-radius:999px;padding:6px 13px;color:var(--ink-soft);background:var(--paper-2)}
+  .chip strong{color:var(--ink);font-weight:700}
+  .chip--rust{border-color:var(--rust);color:var(--oxide);background:#FBEEE6}
+
+  /* thesis diagnostic in hero */
+  .thesis{margin:38px auto 0;max-width:var(--maxwide)}
+  .thesis__cap{font-family:"Space Grotesk",sans-serif;font-size:13.5px;color:var(--ink-faint);
+    margin:14px 2px 0;display:flex;gap:8px;align-items:baseline}
+  .thesis__cap b{color:var(--ink);font-weight:600}
+
+  /* type-it banner */
+  .typeit{display:flex;align-items:center;gap:12px;max-width:var(--maxwide);margin:40px auto 0;
+    border:1px dashed var(--line-strong);border-radius:12px;padding:14px 18px;background:transparent}
+  .typeit svg{flex:0 0 auto}
+  .typeit p{margin:0;font-size:15.5px;color:var(--ink-soft)}
+  .typeit b{color:var(--ink)}
+
+  /* ---------- DAY BANDS ---------- */
+  .day{max-width:var(--maxwide);margin:0 auto;padding-top:90px}
+  .day__band{display:flex;align-items:flex-end;gap:22px;border-bottom:2px solid var(--ink);
+    padding-bottom:18px;margin-bottom:8px}
+  .day__num{font-family:"Space Grotesk",sans-serif;font-weight:700;font-size:clamp(56px,11vw,104px);
+    line-height:.8;color:var(--rust);letter-spacing:-.04em}
+  .day__head h2{font-family:"Space Grotesk",sans-serif;font-weight:700;font-size:clamp(24px,4vw,38px);
+    margin:0 0 6px;letter-spacing:-.01em;line-height:1.04}
+  .day__head .day__sub{font-family:"JetBrains Mono",monospace;font-size:13px;color:var(--ink-faint);
+    text-transform:uppercase;letter-spacing:.1em}
+  .day__obj{font-size:18px;color:var(--ink-soft);max-width:68ch;margin:22px 0 0}
+  .day__obj .k{color:var(--ink);font-weight:600}
+
+  /* ---------- SECTIONS ---------- */
+  section.sec{max-width:var(--maxwide);margin:0 auto;padding-top:54px;scroll-margin-top:18px}
+  h3{font-family:"Space Grotesk",sans-serif;font-weight:600;font-size:clamp(21px,3vw,27px);
+    line-height:1.18;letter-spacing:-.01em;margin:0 0 4px;color:var(--ink);max-width:var(--maxprose)}
+  h3 .sec__no{font-family:"JetBrains Mono",monospace;font-size:14px;color:var(--rust);
+    margin-right:12px;font-weight:500;vertical-align:1px}
+  h4{font-family:"Space Grotesk",sans-serif;font-weight:600;font-size:18.5px;margin:34px 0 2px;
+    color:var(--oxide);max-width:var(--maxprose)}
+  p{margin:18px 0;max-width:var(--maxprose)}
+  .prose-narrow p, section.sec>p, section.sec>ul, section.sec>ol{max-width:var(--maxprose)}
+  ul,ol{max-width:var(--maxprose);padding-left:1.3em;margin:18px 0}
+  li{margin:9px 0}
+  li::marker{color:var(--rust)}
+  strong{font-weight:600;color:var(--ink)}
+  em{font-style:italic}
+  a.lnk{color:var(--oxide);text-decoration:underline;text-decoration-color:var(--line-strong);
+    text-underline-offset:2px}
+  a.lnk:hover{text-decoration-color:var(--rust)}
+  code.inl{font-family:"JetBrains Mono",monospace;font-size:.84em;background:var(--paper-2);
+    border:1px solid var(--line);border-radius:5px;padding:.08em .36em;color:var(--oxide);white-space:nowrap}
+  .kbd{font-family:"JetBrains Mono",monospace;font-size:.8em;background:#fff;border:1px solid var(--line-strong);
+    border-bottom-width:2px;border-radius:5px;padding:.06em .4em;color:var(--ink)}
+
+  /* ---------- CODE BLOCKS ---------- */
+  .code{max-width:var(--maxwide);margin:24px 0;border-radius:12px;overflow:hidden;
+    border:1px solid #2b2622;background:var(--code-bg);box-shadow:0 1px 0 rgba(0,0,0,.04),0 10px 30px -18px rgba(33,28,24,.5)}
+  .code__bar{display:flex;align-items:center;gap:10px;padding:9px 14px;background:#26211D;
+    border-bottom:1px solid #322c27;font-family:"JetBrains Mono",monospace}
+  .code__tag{font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;
+    padding:3px 9px;border-radius:5px}
+  .tag-type{background:rgba(34,197,94,.16);color:#86efac}
+  .tag-out{background:rgba(59,130,246,.16);color:#93c5fd}
+  .tag-err{background:rgba(239,68,68,.18);color:#fca5a5}
+  .code__lang{margin-left:auto;font-size:11.5px;color:#7f766b;letter-spacing:.04em}
+  .code pre{margin:0;padding:16px 18px;overflow-x:auto;font-family:"JetBrains Mono",monospace;
+    font-size:14px;line-height:1.6}
+  .code pre code{font-family:inherit;background:transparent!important;color:var(--code-fg);padding:0}
+  .code pre code.hljs{background:transparent!important;padding:0}
+  .code--type{border-left:3px solid var(--ok)}
+  .code--out{border-left:3px solid var(--info)}
+  .code--err{border-left:3px solid var(--err)}
+
+  /* rustc diagnostic painting */
+  pre.diag code{color:var(--diag-fg)}
+  .d-err{color:var(--diag-err);font-weight:700}
+  .d-warn{color:var(--diag-warn);font-weight:700}
+  .d-help{color:var(--diag-help)}
+  .d-loc{color:#9fb4d8}
+  .d-gut{color:var(--gut-blue);font-weight:700}
+  .d-caret{color:var(--diag-caret);font-weight:700}
+
+  /* ---------- CALLOUTS ---------- */
+  .call{max-width:var(--maxwide);margin:26px 0;border-radius:10px;padding:18px 20px 18px 22px;
+    background:var(--paper-2);border:1px solid var(--line);position:relative}
+  .call__label{font-family:"Space Grotesk",sans-serif;font-size:12px;font-weight:600;
+    letter-spacing:.12em;text-transform:uppercase;margin:0 0 6px;display:flex;align-items:center;gap:8px}
+  .call p{margin:8px 0;max-width:none}
+  .call p:first-of-type{margin-top:0}
+  .call p:last-child{margin-bottom:0}
+  .call--why{border-left:4px solid var(--rust)}
+  .call--why .call__label{color:var(--rust)}
+  .call--note{border-left:4px solid var(--steel-soft)}
+  .call--note .call__label{color:var(--steel)}
+  .call--key{border-left:4px solid var(--oxide);background:#FBEEE6;border-color:#E6C9B5}
+  .call--key .call__label{color:var(--oxide)}
+  .call--key{box-shadow:0 8px 30px -22px rgba(124,45,18,.6)}
+
+  /* ---------- FIGURES ---------- */
+  figure.fig{max-width:var(--maxwide);margin:34px 0;padding:22px 18px 8px;background:#fff;
+    border:1px solid var(--line);border-radius:14px}
+  figure.fig svg{display:block;width:100%;height:auto}
+  figure.fig figcaption{font-family:"Space Grotesk",sans-serif;font-size:13.5px;color:var(--ink-faint);
+    text-align:center;margin:14px auto 8px;max-width:60ch;line-height:1.45}
+  figure.fig figcaption b{color:var(--ink-soft);font-weight:600}
+
+  /* ---------- TABLES ---------- */
+  .tablewrap{max-width:var(--maxwide);overflow-x:auto;margin:24px 0}
+  table{border-collapse:collapse;width:100%;font-size:15px;font-family:"Source Serif 4",serif}
+  th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+  thead th{font-family:"Space Grotesk",sans-serif;font-size:12.5px;text-transform:uppercase;
+    letter-spacing:.06em;color:var(--ink-faint);font-weight:600;border-bottom:2px solid var(--line-strong)}
+  tbody tr:hover{background:var(--paper-2)}
+  td code,th code{font-family:"JetBrains Mono",monospace;font-size:13px;color:var(--oxide)}
+  td.mono,th.mono{font-family:"JetBrains Mono",monospace;font-size:13px}
+
+  /* ---------- CHECKLIST ---------- */
+  .checklist{list-style:none;padding:0;max-width:var(--maxprose);margin:20px 0}
+  .checklist li{display:flex;gap:12px;align-items:flex-start;margin:11px 0;padding:11px 14px;
+    background:var(--paper-2);border:1px solid var(--line);border-radius:8px;cursor:pointer;
+    transition:background .15s,border-color .15s}
+  .checklist li:hover{border-color:var(--line-strong)}
+  .checklist li .box{flex:0 0 auto;width:20px;height:20px;border:2px solid var(--steel-soft);border-radius:5px;
+    margin-top:3px;display:grid;place-items:center;transition:.15s}
+  .checklist li .box svg{width:12px;height:12px;opacity:0;transform:scale(.5);transition:.15s}
+  .checklist li.done .box{background:var(--ok);border-color:var(--ok)}
+  .checklist li.done .box svg{opacity:1;transform:scale(1)}
+  .checklist li.done .ctext{color:var(--ink-faint);text-decoration:line-through;text-decoration-color:var(--line-strong)}
+  .checklist li .ctext{font-size:16px;line-height:1.45}
+  .checklist li .ctext code{font-family:"JetBrains Mono",monospace;font-size:.84em;color:var(--oxide)}
+
+  /* self-test block */
+  .selftest{max-width:var(--maxwide);margin:30px 0;border:1px solid var(--line-strong);border-radius:12px;
+    background:#fff;padding:22px 24px}
+  .selftest h4{margin-top:0;color:var(--ink);font-size:16px}
+  .selftest ol{counter-reset:st;list-style:none;padding:0;max-width:none}
+  .selftest ol>li{counter-increment:st;position:relative;padding-left:42px;margin:16px 0}
+  .selftest ol>li::before{content:counter(st);position:absolute;left:0;top:-2px;
+    font-family:"Space Grotesk",sans-serif;font-weight:700;font-size:14px;color:#fff;background:var(--rust);
+    width:26px;height:26px;border-radius:50%;display:grid;place-items:center}
+
+  /* rule / divider */
+  .rule{max-width:var(--maxwide);margin:46px auto;border:0;border-top:1px solid var(--line)}
+
+  /* appendix */
+  .appendix{max-width:var(--maxwide);margin:0 auto;padding-top:90px}
+  .appendix h2{font-family:"Space Grotesk",sans-serif;font-weight:700;font-size:clamp(24px,4vw,34px);
+    border-bottom:2px solid var(--ink);padding-bottom:14px;letter-spacing:-.01em}
+
+  footer.end{max-width:var(--maxwide);margin:70px auto 0;padding-top:26px;border-top:1px solid var(--line);
+    font-family:"Space Grotesk",sans-serif;font-size:13px;color:var(--ink-faint)}
+  footer.end b{color:var(--ink-soft)}
+
+  ::selection{background:#F5C9B3;color:var(--oxide)}
+  :focus-visible{outline:2px solid var(--rust);outline-offset:3px;border-radius:2px}
+
+  @media(max-width:560px){
+    body{font-size:17px}
+    .code pre{font-size:12.5px}
+    figure.fig{padding:14px 8px 4px}
+  }
+</style>
+</head>
+<body>
+<div class="progress" id="progress" aria-hidden="true"></div>
+
+<div class="shell">
+  <!-- ============ SIDEBAR ============ -->
+  <nav class="toc" aria-label="Table of contents">
+    <div class="toc__brand">Rust Journey</div>
+    <div class="toc__title">Week 1 · Days 1–2<br>TypeScript → Rust</div>
+    <a class="toc-day" href="#day1">Day 1 · Toolchain</a>
+    <a href="#s11">1.1 Cargo = one tool</a>
+    <a href="#s12">1.2 Read the generated files</a>
+    <a href="#s13">1.3 Every subcommand</a>
+    <a href="#s14">1.4 Your course repo</a>
+    <a href="#s15">1.5 Checkpoint</a>
+    <a class="toc-day" href="#day2">Day 2 · Syntax delta</a>
+    <a href="#s21">2.1 let / mut</a>
+    <a href="#s22">2.2 Shadowing</a>
+    <a href="#s23">2.3 Scalar types</a>
+    <a href="#s24">2.4 Tuples & arrays</a>
+    <a href="#s25">2.5 Expressions ⚡</a>
+    <a href="#s26">2.6 Exercises</a>
+    <a href="#s27">2.7 Checkpoint</a>
+    <a class="toc-day" href="#appendix">Quick reference</a>
+  </nav>
+
+  <!-- ============ MAIN ============ -->
+  <main>
+  <header class="hero">
+    <div class="hero__eyebrow"><span class="dash"></span>Week 1 · Days 1–2 · The Complete Lecture</div>
+    <h1>From TypeScript<br>to <em>Rust</em>.</h1>
+    <p class="hero__lede">A worked lecture for a senior full-stack engineer. Read it at the keyboard. Type every line. And above all — learn to read the one teacher that never lies to you: the compiler.</p>
+    <div class="hero__meta">
+      <span class="chip chip--rust"><strong>2</strong>&nbsp;days</span>
+      <span class="chip"><strong>135</strong>&nbsp;min total</span>
+      <span class="chip">edition <strong>2024</strong></span>
+      <span class="chip">zero&nbsp;→&nbsp;cargo&nbsp;fluency</span>
+    </div>
+
+    <!-- THESIS: the compiler is the teacher -->
+    <div class="thesis">
+      <div class="code code--err">
+        <div class="code__bar">
+          <span class="code__tag tag-err">The teacher</span>
+          <span class="code__lang">rustc</span>
+        </div>
+<pre class="diag"><code>error[E0308]: mismatched types
+ --> src/main.rs:5:5
+  |
+2 |     let y = {
+  |  _____________^
+3 | |         let a = 3;
+4 | |         let b = 4;
+5 | |         a + b;
+  | |         -    - help: remove this semicolon to return this value
+  | |     };
+  | |_____^ expected integer, found `()`</code></pre>
+      </div>
+      <p class="thesis__cap"><b>This single error is the keystone of Day 2.</b>&nbsp;By the end you'll read it in two seconds and know exactly what one character did.</p>
+    </div>
+
+    <div class="typeit">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#C2410C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17l6-6-6-6"/><path d="M12 19h8"/></svg>
+      <p><b>No copy buttons here — on purpose.</b> The fastest way to learn Rust's surface is to type it and let the compiler correct you. Reproduce every snippet by hand.</p>
+    </div>
+  </header>
+
+  <!-- ===================================================== DAY 1 -->
+  <article class="day" id="day1">
+    <div class="day__band">
+      <div class="day__num">01</div>
+      <div class="day__head">
+        <div class="day__sub">60 minutes · Toolchain fluency</div>
+        <h2>Make the tooling disappear</h2>
+      </div>
+    </div>
+    <p class="day__obj"><span class="k">Objective.</span> Become fluent with the Cargo workflow — create a project, run every core subcommand, and explain what each does and when you'd reach for it — then initialize the Git repo you'll use for all 12 weeks.</p>
+    <p class="day__obj"><span class="k">Why this is Day 1 and not "ownership".</span> You already know how to program. What you don't have is muscle memory for Rust's tooling, and that tooling is unusually central. In JS your tools are a loose federation — npm or pnpm, eslint, prettier, tsc, jest, a bundler — each configured separately. In Rust, <strong>Cargo is one tool that does all of it</strong>, and the formatter and linter are first-party. Get this into your fingers now and the tooling vanishes, leaving you free to think about the language.</p>
+
+    <!-- 1.1 -->
+    <section class="sec" id="s11">
+      <h3><span class="sec__no">1.1</span>The mental model: Cargo is npm + tsc + eslint + prettier + jest, unified</h3>
+      <p>Here's the translation table to anchor what you already know:</p>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>You know (JS/TS)</th><th>Rust equivalent</th><th>Notes</th></tr></thead>
+          <tbody>
+            <tr><td><code>npm init</code> / <code>package.json</code></td><td><code>cargo new</code> / <code>Cargo.toml</code></td><td>Manifest declares metadata + deps</td></tr>
+            <tr><td><code>package-lock.json</code></td><td><code>Cargo.lock</code></td><td>Exact pinned versions</td></tr>
+            <tr><td><code>node_modules/</code></td><td>registry cache + <code>target/</code></td><td>Deps are <em>compiled</em>, not just downloaded</td></tr>
+            <tr><td><code>npm install &lt;pkg&gt;</code></td><td><code>cargo add &lt;pkg&gt;</code></td><td>Built into Cargo since 1.62</td></tr>
+            <tr><td><code>tsc</code> (build)</td><td><code>cargo build</code></td><td>Produces a native binary</td></tr>
+            <tr><td><code>node index.js</code></td><td><code>cargo run</code></td><td>Builds then runs</td></tr>
+            <tr><td><code>tsc --noEmit</code></td><td><code>cargo check</code></td><td><strong>Your fast inner loop</strong></td></tr>
+            <tr><td><code>vitest</code> / <code>jest</code></td><td><code>cargo test</code></td><td>Test runner is built in</td></tr>
+            <tr><td><code>prettier --write</code></td><td><code>cargo fmt</code></td><td>First-party formatter (rustfmt)</td></tr>
+            <tr><td><code>eslint</code></td><td><code>cargo clippy</code></td><td>First-party linter (clippy)</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <figure class="fig">
+        <svg viewBox="0 0 720 360" role="img" aria-label="Five separate JavaScript tools converging into one Cargo tool">
+          <defs>
+            <marker id="arrowR" markerWidth="10" markerHeight="10" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#7C2D12"/></marker>
+          </defs>
+          <text x="120" y="34" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="14" font-weight="600" fill="#8A8175">JAVASCRIPT WORLD</text>
+          <text x="585" y="34" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="14" font-weight="600" fill="#C2410C">RUST WORLD</text>
+          <!-- JS chips -->
+          <g font-family="JetBrains Mono, monospace" font-size="13" fill="#334155">
+            <g><rect x="24" y="62" width="192" height="40" rx="9" fill="#EAE7DF" stroke="#C6BEAE"/><text x="120" y="87" text-anchor="middle">npm / pnpm</text></g>
+            <g><rect x="24" y="112" width="192" height="40" rx="9" fill="#EAE7DF" stroke="#C6BEAE"/><text x="120" y="137" text-anchor="middle">tsc</text></g>
+            <g><rect x="24" y="162" width="192" height="40" rx="9" fill="#EAE7DF" stroke="#C6BEAE"/><text x="120" y="187" text-anchor="middle">eslint</text></g>
+            <g><rect x="24" y="212" width="192" height="40" rx="9" fill="#EAE7DF" stroke="#C6BEAE"/><text x="120" y="237" text-anchor="middle">prettier</text></g>
+            <g><rect x="24" y="262" width="192" height="40" rx="9" fill="#EAE7DF" stroke="#C6BEAE"/><text x="120" y="287" text-anchor="middle">jest / vitest</text></g>
+          </g>
+          <!-- converging lines -->
+          <g stroke="#C6BEAE" stroke-width="1.5" fill="none">
+            <path d="M216 82 C 300 82, 320 175, 392 180"/>
+            <path d="M216 132 C 300 132, 330 176, 392 182"/>
+            <path d="M216 182 L 392 182"/>
+            <path d="M216 232 C 300 232, 330 188, 392 184"/>
+            <path d="M216 282 C 300 282, 320 189, 392 186" marker-end="url(#arrowR)"/>
+          </g>
+          <!-- cargo box -->
+          <rect x="470" y="96" width="226" height="172" rx="14" fill="#FBEEE6" stroke="#C2410C" stroke-width="2"/>
+          <text x="583" y="128" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="22" font-weight="700" fill="#7C2D12">cargo</text>
+          <g font-family="JetBrains Mono, monospace" font-size="12.5" fill="#7C2D12" text-anchor="middle">
+            <text x="583" y="156">new · add · build</text>
+            <text x="583" y="180">run · test</text>
+            <text x="583" y="204">fmt · clippy</text>
+            <text x="583" y="228">doc · check</text>
+          </g>
+          <text x="583" y="256" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="11.5" fill="#C2410C">one tool · zero config debate</text>
+        </svg>
+        <figcaption>Five loosely-federated JS tools collapse into <b>one first-party tool</b>. There is no "which formatter" debate in Rust — it's rustfmt; no ESLint-config bikeshedding — it's clippy.</figcaption>
+      </figure>
+
+      <p>The conceptual differences from npm worth sitting with:</p>
+      <ol>
+        <li><strong>Dependencies compile from source on your machine.</strong> The first build of a project with deps is slow because Cargo is literally compiling all of them. This is not misconfiguration. Later builds are incremental and fast.</li>
+        <li><strong><code class="inl">cargo check</code> exists and is your best friend.</strong> Because full compilation is expensive, Rust gives you a mode that does all the type- and borrow-checking but stops before generating machine code. 90% of your inner-loop feedback comes from it.</li>
+        <li><strong>The formatter and linter are part of the toolchain</strong>, not bolt-ons. This is a feature, not a constraint.</li>
+      </ol>
+    </section>
+
+    <!-- 1.2 -->
+    <section class="sec" id="s12">
+      <h3><span class="sec__no">1.2</span>Create your first project and read every generated file</h3>
+      <p>Pick a home for your Rust work and create the project:</p>
+      <div class="code code--type"><div class="code__bar"><span class="code__tag tag-type">Type this</span><span class="code__lang">bash</span></div>
+<pre><code class="language-bash">cd ~/code            # or wherever you keep projects
+cargo new hello-rust
+cd hello-rust
+ls -la</code></pre></div>
+      <p>You should see four things — read each one:</p>
+      <div class="code code--out"><div class="code__bar"><span class="code__tag tag-out">Output</span><span class="code__lang">tree</span></div>
+<pre><code>.git/          # cargo new initialized a git repo for you
+.gitignore     # …and wrote a sensible ignore file
+Cargo.toml     # the manifest
+src/           # source lives here</code></pre></div>
+      <p>Three immediate observations:</p>
+      <ul>
+        <li><strong><code class="inl">cargo new</code> initialized Git for you</strong> and wrote a <code class="inl">.gitignore</code>. Unlike <code class="inl">npm init</code>, Cargo assumes you want version control from second zero.</li>
+        <li><strong>There is no <code class="inl">src</code> debate.</strong> Source goes in <code class="inl">src/</code>. (In your TS projects you deliberately avoid a <code class="inl">src</code> directory — note Rust's convention is the opposite, and Cargo finds your code automatically only if you follow it.)</li>
+        <li><strong><code class="inl">Cargo.toml</code> is tiny.</strong> Open it.</li>
+      </ul>
+      <div class="code code--out"><div class="code__bar"><span class="code__tag tag-out">cat Cargo.toml</span><span class="code__lang">toml</span></div>
+<pre><code class="language-toml">[package]
+name = "hello-rust"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]</code></pre></div>
+      <p>Line by line — the manifest is something you'll edit constantly:</p>
+      <ul>
+        <li><code class="inl">[package]</code> — a TOML <em>table</em> (think: a JSON object / a section) holding metadata about <em>this</em> crate.</li>
+        <li><code class="inl">name</code> — the crate name; used as the binary name and, if you publish, the crates.io name.</li>
+        <li><code class="inl">version</code> — your crate's SemVer, starting at <code class="inl">0.1.0</code>.</li>
+        <li><code class="inl">edition</code> — <strong>Rust-specific and important.</strong> An <em>edition</em> is a named set of language defaults (2015, 2018, 2021, 2024). Editions let Rust evolve syntax without breaking old code: a crate declares which edition it's written in and the compiler adjusts. A 2026 project uses <code class="inl">"2024"</code>. Old tutorials may target 2018/2021 — it's why you'll occasionally see small syntax differences between sources.</li>
+        <li><code class="inl">[dependencies]</code> — empty for now; <code class="inl">cargo add serde</code> adds a line here. This is your <code class="inl">package.json</code> dependencies field.</li>
+      </ul>
+      <p>Now the source:</p>
+      <div class="code code--out"><div class="code__bar"><span class="code__tag tag-out">cat src/main.rs</span><span class="code__lang">rust</span></div>
+<pre><code class="language-rust">fn main() {
+    println!("Hello, world!");
+}</code></pre></div>
+      <p>Even this trivial program teaches three things:</p>
+      <ul>
+        <li><strong><code class="inl">fn main()</code> is the entry point</strong> of a binary crate. Every executable has exactly one. (A <em>library</em> crate has no <code class="inl">main</code>; its root is <code class="inl">src/lib.rs</code> — Week 7.)</li>
+        <li><strong><code class="inl">println!</code> has a <code class="inl">!</code>.</strong> That means it's a <em>macro</em>, not a function. File away the visual now: <code class="inl">name!(…)</code> = macro, <code class="inl">name(…)</code> = function call. Printing is a macro because it checks your format string against its arguments <em>at compile time</em> — something a normal function can't do.</li>
+        <li><strong>The string uses double quotes.</strong> Single quotes mean something different in Rust — a single <code class="inl">char</code> (<code class="inl">'a'</code>), a 4-byte Unicode scalar. In JS <code class="inl">'a'</code> and <code class="inl">"a"</code> are interchangeable; in Rust they are different types.</li>
+      </ul>
+      <div class="call call--note"><p class="call__label">Note</p><p><code class="inl">cargo new</code> only scaffolds — there's no <code class="inl">target/</code> and no <code class="inl">Cargo.lock</code> yet. They appear on the first build, which we trigger next.</p></div>
+    </section>
+
+    <!-- 1.3 -->
+    <section class="sec" id="s13">
+      <h3><span class="sec__no">1.3</span>Run every core subcommand, in the order you'll actually use them</h3>
+      <p>This is the heart of Day 1. Run each, read its output, and internalize <em>when</em> you'd reach for it. Do them in this exact order.</p>
+
+      <figure class="fig">
+        <svg viewBox="0 0 740 330" role="img" aria-label="The cargo pipeline: check stops after analysis, build produces a binary, run executes it">
+          <defs><marker id="ar2" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#64748B"/></marker></defs>
+          <!-- source -->
+          <rect x="20" y="138" width="96" height="54" rx="10" fill="#1C1917"/>
+          <text x="68" y="162" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" fill="#E7E2DB">main.rs</text>
+          <text x="68" y="180" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" fill="#7f766b">source</text>
+          <!-- analyze stage shared -->
+          <rect x="166" y="120" width="150" height="90" rx="10" fill="#EAE7DF" stroke="#C6BEAE"/>
+          <text x="241" y="150" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="13" font-weight="600" fill="#334155">analyze</text>
+          <text x="241" y="172" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#64748B">parse · typecheck</text>
+          <text x="241" y="188" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#64748B">borrow-check</text>
+          <path d="M116 165 H 160" stroke="#64748B" stroke-width="1.6" marker-end="url(#ar2)"/>
+          <!-- check lane -->
+          <path d="M316 142 C 360 142, 360 70, 410 70" stroke="#15803D" stroke-width="1.8" fill="none" marker-end="url(#ar2)"/>
+          <rect x="412" y="48" width="150" height="44" rx="9" fill="#E7F3EA" stroke="#15803D"/>
+          <text x="487" y="70" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="12.5" font-weight="600" fill="#15803D">cargo check ✓</text>
+          <text x="487" y="86" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5" fill="#15803D">stops here — no binary</text>
+          <text x="600" y="74" font-family="JetBrains Mono, monospace" font-size="10" fill="#8A8175">fastest</text>
+          <!-- build lane -->
+          <path d="M316 165 H 360" stroke="#64748B" stroke-width="1.8" fill="none" marker-end="url(#ar2)"/>
+          <rect x="362" y="143" width="132" height="44" rx="9" fill="#EAE7DF" stroke="#C6BEAE"/>
+          <text x="428" y="165" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="12" font-weight="600" fill="#334155">codegen</text>
+          <text x="428" y="180" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5" fill="#64748B">+ optimize</text>
+          <path d="M494 165 H 524" stroke="#64748B" stroke-width="1.8" fill="none" marker-end="url(#ar2)"/>
+          <rect x="526" y="143" width="150" height="44" rx="9" fill="#1C1917"/>
+          <text x="601" y="164" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="12" font-weight="600" fill="#E7E2DB">binary</text>
+          <text x="601" y="179" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" fill="#7f766b">target/debug/…</text>
+          <text x="428" y="210" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" fill="#8A8175">cargo build</text>
+          <!-- run lane -->
+          <path d="M601 187 C 601 240, 520 250, 470 250" stroke="#C2410C" stroke-width="1.8" fill="none" marker-end="url(#ar2)"/>
+          <rect x="318" y="228" width="150" height="44" rx="9" fill="#FBEEE6" stroke="#C2410C"/>
+          <text x="393" y="250" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="12.5" font-weight="600" fill="#7C2D12">▶ execute</text>
+          <text x="393" y="266" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5" fill="#C2410C">cargo run = build + run</text>
+        </svg>
+        <figcaption><b>check</b> does the thinking and stops — that's why it's your inner loop. <b>build</b> continues into code generation to emit a binary. <b>run</b> does build, then executes it.</figcaption>
+      </figure>
+
+      <h4>cargo check — the fast inner loop</h4>
+      <div class="code code--type"><div class="code__bar"><span class="code__tag tag-type">Type this</span><span class="code__lang">bash</span></div>
+<pre><code class="language-bash">cargo check</code></pre></div>
+      <div class="code code--out"><div class="code__bar"><span class="code__tag tag-out">Output</span><span class="code__lang">~</span></div>
+<pre><code>    Checking hello-rust v0.1.0 (/Users/you/code/hello-rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.40s</code></pre></div>
+      <p>Cargo type-checked and borrow-checked but did <strong>not</strong> produce a runnable binary. You'll run this hundreds of times a day. It also created <code class="inl">Cargo.lock</code> and <code class="inl">target/</code> just now.</p>
+      <div class="call call--why"><p class="call__label">Rule</p><p><strong>Commit <code class="inl">Cargo.lock</code> for binaries/applications; don't commit it for libraries.</strong> Applications want reproducible builds; libraries let consumers resolve versions. (Same rule as the JS world.)</p></div>
+
+      <h4>cargo build — produce a binary</h4>
+      <div class="code code--type"><div class="code__bar"><span class="code__tag tag-type">Type this</span><span class="code__lang">bash</span></div>
+<pre><code class="language-bash">cargo build
+./target/debug/hello-rust</code></pre></div>
+      <div class="code code--out"><div class="code__bar"><span class="code__tag tag-out">Output</span><span class="code__lang">~</span></div>
+<pre><code>   Compiling hello-rust v0.1.0 ...
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.55s
+Hello, world!</code></pre></div>
+      <p>That's a standalone native executable — no Node, no interpreter, no VM. Feel this viscerally on day one: you produced a binary you could copy to another machine of the same architecture and run with zero dependencies installed. Default builds are <strong>debug</strong> (unoptimized, fast to compile). For a fast binary, add <code class="inl">--release</code> (lands in <code class="inl">target/release/</code>, slower to compile).</p>
+      <div class="call call--note"><p class="call__label">Note for Week 12</p><p>Always benchmark with <code class="inl">--release</code>. Benchmarking a debug build measures nothing useful.</p></div>
+
+      <h4>cargo run — build + run</h4>
+      <p>In practice you rarely run the binary by path. Edit the message, then:</p>
+      <div class="code code--type"><div class="code__bar"><span class="code__tag tag-type">Edit src/main.rs, then run</span><span class="code__lang">rust + bash</span></div>
+<pre><code class="language-rust">fn main() {
+    println!("Hello, Rust. I am a recovering TypeScript developer.");
+}
+// $ cargo run   →   recompiles (source changed) and runs the new version</code></pre></div>
+      <p>This is your <code class="inl">node index.js</code>. The edit → <code class="inl">cargo run</code> loop is your basic rhythm. Cargo is incremental — if nothing changed it prints <code class="inl">Finished … in 0.00s</code> and skips recompiling.</p>
+
+      <h4>cargo test — the built-in test runner</h4>
+      <p>Add a trivial test so you see green on day one. Replace <code class="inl">src/main.rs</code>:</p>
+      <div class="code code--type"><div class="code__bar"><span class="code__tag tag-type">Type this</span><span class="code__lang">rust</span></div>
+<pre><code class="language-rust">fn main() {
+    println!("Hello, Rust.");
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn two_plus_two_is_four() {
+        assert_eq!(2 + 2, 4);
+    }
+}</code></pre></div>
+      <div class="code code--out"><div class="code__bar"><span class="code__tag tag-out">cargo test</span><span class="code__lang">~</span></div>
+<pre><code>running 1 test
+test tests::two_plus_two_is_four ... ok
+test result: ok. 1 passed; 0 failed; ...</code></pre></div>
+      <p>Don't worry about <code class="inl">mod</code>, <code class="inl">#[cfg(test)]</code>, or attributes yet. Just notice the shape: tests live <em>in the same file</em> as the code (a major difference from the JS habit of a separate <code class="inl">*.test.ts</code>), inside a module compiled only during testing. No Jest, no Vitest, no config, no install.</p>
+
+      <h4>cargo fmt — the first-party formatter</h4>
+      <p>Mangle the indentation deliberately, then <code class="inl">cargo fmt</code> and watch it get rewritten to canonical style (like <code class="inl">prettier --write</code>). The check-only mode that doesn't modify files and exits non-zero is what CI runs:</p>
+      <div class="code code--type"><div class="code__bar"><span class="code__tag tag-type">Type this</span><span class="code__lang">bash</span></div>
+<pre><code class="language-bash">cargo fmt           # rewrites files in place
+cargo fmt --check   # prints nothing & exits 0 if clean; diff + non-zero if not  (CI)</code></pre></div>
+
+      <h4>cargo clippy — the first-party linter</h4>
+      <p>Clippy catches non-idiomatic Rust and likely bugs, not just style. Make it talk:</p>
+      <div class="code code--type"><div class="code__bar"><span class="code__tag tag-type">Type this — deliberately clumsy</span><span class="code__lang">rust</span></div>
+<pre><code class="language-rust">fn main() {
+    let x = 5;
+    let y = x + 0;       // pointless operation — clippy will flag this
+    println!("{}", y);
+}</code></pre></div>
+      <div class="call call--why"><p class="call__label">Why this matters</p><p><strong>Clippy teaches you idiomatic Rust as you go.</strong> When it suggests something, read the suggestion and the linked explanation — it's one of the best free Rust teachers you have. To fail the build on any warning (used in CI): <code class="inl">cargo clippy -- -D warnings</code> ("deny warnings"). Your Week 12 CI uses exactly this.</p></div>
+
+      <h4>cargo doc — generate documentation</h4>
+      <div class="code code--type"><div class="code__bar"><span class="code__tag tag-type">Type this</span><span class="code__lang">bash</span></div>
+<pre><code class="language-bash">cargo doc --open</code></pre></div>
+      <p>This builds HTML docs for your crate <em>and all its dependencies</em> from doc comments, then opens them. This is the same machinery behind <a class="lnk" href="https://docs.rs">docs.rs</a> — every published crate gets auto-generated docs in this format. Getting comfortable reading rustdoc output is a core skill we'll lean on constantly.</p>
+    </section>
+
+    <!-- 1.4 -->
+    <section class="sec" id="s14">
+      <h3><span class="sec__no">1.4</span>Restore a clean file and initialize your course repository</h3>
+      <p><code class="inl">hello-rust</code> was a throwaway to learn the commands. Your real repo — <strong>one repo for the entire 12 weeks</strong>, one directory per week — starts now.</p>
+      <div class="code code--type"><div class="code__bar"><span class="code__tag tag-type">Type this</span><span class="code__lang">bash</span></div>
+<pre><code class="language-bash">cd ~/code
+mkdir rust-journey && cd rust-journey
+git init
+mkdir -p week01
+mv ~/code/hello-rust week01/hello-rust</code></pre></div>
+      <p>Add a root README and a root <code class="inl">.gitignore</code> (Cargo put one inside <code class="inl">hello-rust/</code>, but a root-level ignore keeps the whole repo clean):</p>
+      <div class="code code--type"><div class="code__bar"><span class="code__tag tag-type">Type this</span><span class="code__lang">bash</span></div>
+<pre><code class="language-bash">cat > .gitignore &lt;&lt;'EOF'
+# Rust build artifacts
+target/
+**/target/
+
+# Editor
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/settings.json
+!.vscode/launch.json
+EOF</code></pre></div>
+      <div class="call call--why"><p class="call__label">Why ignore target/</p><p>It's the build-output directory — the equivalent of <code class="inl">node_modules/</code> plus <code class="inl">dist/</code>. Large, fully regenerable, never belongs in Git. (We deliberately <em>allow</em> committing <code class="inl">.vscode/settings.json</code> and <code class="inl">launch.json</code> so your editor config travels with the repo.)</p></div>
+      <p>Commit, then push to a fresh empty <code class="inl">rust-journey</code> repo on GitHub:</p>
+      <div class="code code--type"><div class="code__bar"><span class="code__tag tag-type">Type this — use YOUR username</span><span class="code__lang">bash</span></div>
+<pre><code class="language-bash">git add -A
+git commit -m "Week 1 Day 1: toolchain fluency, hello-rust scaffold"
+git remote add origin git@github.com:YOUR_USERNAME/rust-journey.git
+git branch -M main
+git push -u origin main</code></pre></div>
+      <p>If <code class="inl">git push</code> fails on auth, your SSH key isn't set up — verify with <code class="inl">ssh -T git@github.com</code>.</p>
+      <div class="call call--key"><p class="call__label">The habit starts today</p><p>Every study session ends with a commit. Your commit log becomes your study streak and a record of what you covered when — genuinely useful for spaced review. Don't polish messages; just record what you did (<code class="inl">"Week 1 Day 3: enums + RPN calculator"</code>).</p></div>
+    </section>
+
+    <!-- 1.5 -->
+    <section class="sec" id="s15">
+      <h3><span class="sec__no">1.5</span>Day 1 checkpoint</h3>
+      <p>You're done with Day 1 when you can do all of the following <strong>without looking them up</strong>. Tap each to check it off.</p>
+      <ul class="checklist">
+        <li><span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg></span><span class="ctext">Create a project with <code>cargo new</code> and explain what each generated file/directory is for</span></li>
+        <li><span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg></span><span class="ctext">Explain the difference between <code>check</code>, <code>build</code>, and <code>run</code> — and which you'd use mid-edit and why</span></li>
+        <li><span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg></span><span class="ctext">Explain why the first build with deps is slow and later builds are fast</span></li>
+        <li><span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg></span><span class="ctext">State where debug vs release binaries land and when you'd use <code>--release</code></span></li>
+        <li><span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg></span><span class="ctext">Run <code>test</code>, <code>fmt</code>, <code>clippy</code> and say what each does + its CI flag (<code>--check</code>, <code>-- -D warnings</code>)</span></li>
+        <li><span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg></span><span class="ctext">Explain why <code>println!</code> has a <code>!</code>, and why <code>'a'</code> and <code>"a"</code> differ</span></li>
+        <li><span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg></span><span class="ctext">Have a <code>rust-journey</code> repo committed and pushed to GitHub</span></li>
+      </ul>
+      <div class="selftest">
+        <h4>Self-test — close this doc and answer aloud or in notes</h4>
+        <ol>
+          <li>A colleague says "just run <code class="inl">cargo build</code> constantly while you code." Why is that slightly wrong, and what would you do instead?</li>
+          <li>What's the difference between <code class="inl">Cargo.toml</code> and <code class="inl">Cargo.lock</code>, and which do you commit for an application?</li>
+          <li>What does <code class="inl">edition = "2024"</code> in the manifest control?</li>
+        </ol>
+      </div>
+    </section>
+  </article>
+
+  <hr class="rule">
+
+  <!-- ===================================================== DAY 2 -->
+  <article class="day" id="day2">
+    <div class="day__band">
+      <div class="day__num">02</div>
+      <div class="day__head">
+        <div class="day__sub">75 minutes · Syntax delta vs TypeScript</div>
+        <h2>Where your instincts are wrong</h2>
+      </div>
+    </div>
+    <p class="day__obj"><span class="k">Objective.</span> Map your TypeScript knowledge onto Rust's surface syntax — and, more importantly, internalize the handful of places where Rust genuinely <em>differs</em> from what your instincts expect: <code class="inl">let</code>/<code class="inl">mut</code> and immutability-by-default, shadowing, the scalar and compound types, functions, and the single most important syntactic idea in the language — <strong>expressions vs statements</strong>.</p>
+    <p class="day__obj"><span class="k">Why "delta".</span> You don't need to be taught what a variable or function is. You need the five or six things that will bite you <em>because</em> you know TypeScript. Where Rust matches TS, we move fast. Where it diverges, we slow down.</p>
+    <div class="code code--type"><div class="code__bar"><span class="code__tag tag-type">Set up today's workspace</span><span class="code__lang">bash</span></div>
+<pre><code class="language-bash">cd ~/code/rust-journey/week01
+cargo new syntax-delta && cd syntax-delta</code></pre></div>
+
+    <!-- 2.1 -->
+    <section class="sec" id="s21">
+      <h3><span class="sec__no">2.1</span>let, mut, and immutability by default</h3>
+      <p>In TypeScript you reach for <code class="inl">const</code> by default and <code class="inl">let</code> when you need reassignment. In Rust the keyword is always <code class="inl">let</code>, and the <strong>default is immutable</strong> — more immutable than <code class="inl">const</code>, actually. Watch:</p>
+      <div class="code code--type"><div class="code__bar"><span class="code__tag tag-type">Type this</span><span class="code__lang">rust</span></div>
+<pre><code class="language-rust">fn main() {
+    let x = 5;
+    x = 6; // try to reassign
+    println!("{x}");
+}</code></pre></div>
+      <div class="code code--err"><div class="code__bar"><span class="code__tag tag-err">Error — read it fully</span><span class="code__lang">rustc</span></div>
+<pre class="diag"><code>error[E0384]: cannot assign twice to immutable variable `x`
+ --> src/main.rs:3:5
+  |
+2 |     let x = 5;
+  |         - first assignment to `x`
+3 |     x = 6;
+  |     ^^^^^ cannot assign twice to immutable variable
+help: consider making this binding mutable
+  |
+2 |     let mut x = 5;
+  |         +++</code></pre></div>
+      <p><strong>This is the Day 2 experience I want you to have.</strong> You'll spend a lot of this course reading errors exactly like this, and they're remarkably good: what's wrong (<code class="inl">cannot assign twice</code>), <em>where</em> (both the original binding and the offending line), and the fix (<code class="inl">consider making this binding mutable</code>, with the literal <code class="inl">mut</code> to add). To allow mutation you opt in with <code class="inl">mut</code>:</p>
+      <div class="code code--type"><div class="code__bar"><span class="code__tag tag-type">Type this</span><span class="code__lang">rust</span></div>
+<pre><code class="language-rust">fn main() {
+    let mut x = 5;
+    x = 6;
+    println!("{x}"); // 6
+}</code></pre></div>
+      <div class="call call--why"><p class="call__label">The shift</p><p>In TS, <code class="inl">let</code> is the casual default and <code class="inl">const</code> is the disciplined choice. In Rust, <strong>immutable is the casual default and <code class="inl">mut</code> is the deliberate, visible opt-in.</strong> This is load-bearing: the compiler uses immutability to reason about your program, and (Week 2) the entire borrow-checker model is built on shared-immutable vs exclusive-mutable access. When you see <code class="inl">mut</code>, it's a signal — "this value changes."</p></div>
+      <div class="call call--note"><p class="call__label">Note — const in Rust</p><p>Rust <em>does</em> have <code class="inl">const</code>, but it's narrower than TS's: true compile-time constants (<code class="inl">const MAX_USERS: u32 = 10_000;</code>), always type-annotated, evaluated at compile time. It is <em>not</em> the everyday "I won't reassign this" tool — that's just <code class="inl">let</code> without <code class="inl">mut</code>. Don't reach for <code class="inl">const</code> as your default.</p></div>
+    </section>
+
+    <!-- 2.2 -->
+    <section class="sec" id="s22">
+      <h3><span class="sec__no">2.2</span>Shadowing — a feature TS doesn't have</h3>
+      <p>You can declare a new variable with the <em>same name</em> as an existing one; the new one <strong>shadows</strong> the old:</p>
+      <div class="code code--type"><div class="code__bar"><span class="code__tag tag-type">Type this</span><span class="code__lang">rust</span></div>
+<pre><code class="language-rust">fn main() {
+    let x = 5;
+    let x = x + 1;   // a NEW x, shadowing the old; value 6
+    let x = x * 2;   // another new x; value 12
+    println!("{x}"); // 12
+}</code></pre></div>
+      <p>This is <em>not</em> mutation — each <code class="inl">let x</code> creates a brand-new variable that reuses the name. It lets you transform a value through stages without inventing <code class="inl">x1, x2, x3</code>. The killer feature: <strong>shadowing can change the type</strong>, which <code class="inl">mut</code> cannot.</p>
+
+      <figure class="fig">
+        <svg viewBox="0 0 720 312" role="img" aria-label="Shadowing creates a new binding each time and can change type; mut keeps one binding and cannot change type">
+          <!-- shadowing row -->
+          <text x="22" y="34" font-family="Space Grotesk, sans-serif" font-size="14" font-weight="600" fill="#15803D">SHADOWING — new binding each time</text>
+          <g font-family="JetBrains Mono, monospace" font-size="13">
+            <rect x="22" y="50" width="150" height="60" rx="10" fill="#EAE7DF" stroke="#C6BEAE" opacity="0.55"/>
+            <text x="97" y="78" text-anchor="middle" fill="#4A433C">let x = "   "</text>
+            <text x="97" y="98" text-anchor="middle" fill="#8A8175" font-size="11">&amp;str</text>
+
+            <rect x="210" y="50" width="150" height="60" rx="10" fill="#EAE7DF" stroke="#C6BEAE" opacity="0.78"/>
+            <text x="285" y="78" text-anchor="middle" fill="#4A433C">let x = x.len()</text>
+            <text x="285" y="98" text-anchor="middle" fill="#C2410C" font-size="11">usize ← type changed!</text>
+
+            <rect x="398" y="50" width="150" height="60" rx="10" fill="#FBEEE6" stroke="#C2410C"/>
+            <text x="473" y="78" text-anchor="middle" fill="#7C2D12">x = 3</text>
+            <text x="473" y="98" text-anchor="middle" fill="#7C2D12" font-size="11">usize</text>
+          </g>
+          <path d="M172 80 H 206" stroke="#15803D" stroke-width="1.6" marker-end="url(#arrowR)"/>
+          <path d="M360 80 H 394" stroke="#15803D" stroke-width="1.6" marker-end="url(#arrowR)"/>
+          <text x="585" y="84" font-family="Space Grotesk, sans-serif" font-size="12" fill="#15803D">same name,</text>
+          <text x="585" y="100" font-family="Space Grotesk, sans-serif" font-size="12" fill="#15803D">3 distinct vars</text>
+
+          <line x1="22" y1="150" x2="698" y2="150" stroke="#D9D3C7"/>
+
+          <!-- mut row -->
+          <text x="22" y="186" font-family="Space Grotesk, sans-serif" font-size="14" font-weight="600" fill="#334155">MUT — one binding, value changes, type fixed</text>
+          <g font-family="JetBrains Mono, monospace" font-size="13">
+            <rect x="22" y="202" width="200" height="70" rx="10" fill="#EAE7DF" stroke="#C6BEAE"/>
+            <text x="122" y="232" text-anchor="middle" fill="#4A433C">let mut s = "   "</text>
+            <text x="122" y="252" text-anchor="middle" fill="#8A8175" font-size="11">type pinned to &amp;str</text>
+          </g>
+          <path d="M222 237 H 270" stroke="#64748B" stroke-width="1.6" marker-end="url(#arrowR)"/>
+          <g font-family="JetBrains Mono, monospace" font-size="13">
+            <rect x="272" y="202" width="200" height="70" rx="10" fill="#FCEEEC" stroke="#B91C1C"/>
+            <text x="372" y="232" text-anchor="middle" fill="#B91C1C">s = s.len()</text>
+            <text x="372" y="252" text-anchor="middle" fill="#B91C1C" font-size="11">✗ E0308 mismatched types</text>
+          </g>
+          <text x="520" y="232" font-family="Space Grotesk, sans-serif" font-size="12" fill="#334155">mut changes the</text>
+          <text x="520" y="248" font-family="Space Grotesk, sans-serif" font-size="12" fill="#334155"><tspan font-style="italic">value</tspan>, never the type</text>
+        </svg>
+        <figcaption>Use shadowing for the "parse a value and keep the name" pattern — e.g. taking a <b>String</b> of input and rebinding the same name to the parsed number.</figcaption>
+      </figure>
+
+      <div class="code code--type"><div class="code__bar"><span class="code__tag tag-type">Type this — type changes, which is fine</span><span class="code__lang">rust</span></div>
+<pre><code class="language-rust">fn main() {
+    let spaces = "   ";          // &str
+    let spaces = spaces.len();   // now usize (a number)
+    println!("{spaces}");        // 3
+}</code></pre></div>
+      <p>Contrast with trying this via <code class="inl">mut</code> — it fails, because <code class="inl">mut</code> lets you change the <em>value</em> but not the <em>type</em>. The TS instinct this retrains: in TS, redeclaring a name in the same scope is an <em>error</em>; in Rust it's a deliberate, useful tool. Don't be alarmed seeing the same name <code class="inl">let</code>-bound several times in a row.</p>
+    </section>
+
+    <!-- 2.3 -->
+    <section class="sec" id="s23">
+      <h3><span class="sec__no">2.3</span>Scalar types: integers, floats, bool, char</h3>
+      <p>Rust is statically typed like TS, but with two differences you'll feel immediately: <strong>numeric types are specific about size and signedness</strong>, and <strong>inference is strong</strong> so you rarely write types out.</p>
+
+      <h4>Integers</h4>
+      <p>TS has one number type. Rust has many, and that's the point — it's a systems language, so size and signedness are things you control.</p>
+
+      <figure class="fig">
+        <svg viewBox="0 0 720 318" role="img" aria-label="Integer types by bit width, signed and unsigned, with i32 the default and usize pointer-sized">
+          <text x="22" y="28" font-family="Space Grotesk, sans-serif" font-size="13" font-weight="600" fill="#8A8175">BIT WIDTH  ·  wider = larger range</text>
+          <g font-family="JetBrains Mono, monospace" font-size="12.5">
+            <!-- i8 -->
+            <text x="22" y="62" fill="#4A433C">i8 / u8</text>
+            <rect x="120" y="50" width="40" height="18" rx="3" fill="#C6BEAE"/>
+            <text x="172" y="63" fill="#8A8175" font-size="11">8 · u8 = 0..255</text>
+            <!-- i16 -->
+            <text x="22" y="92" fill="#4A433C">i16 / u16</text>
+            <rect x="120" y="80" width="80" height="18" rx="3" fill="#C6BEAE"/>
+            <text x="212" y="93" fill="#8A8175" font-size="11">16</text>
+            <!-- i32 default -->
+            <text x="22" y="122" fill="#7C2D12" font-weight="700">i32 / u32</text>
+            <rect x="120" y="110" width="160" height="18" rx="3" fill="#C2410C"/>
+            <text x="292" y="123" fill="#C2410C" font-size="11" font-weight="700">32 · the default for integer literals</text>
+            <!-- i64 -->
+            <text x="22" y="152" fill="#4A433C">i64 / u64</text>
+            <rect x="120" y="140" width="320" height="18" rx="3" fill="#C6BEAE"/>
+            <text x="452" y="153" fill="#8A8175" font-size="11">64</text>
+            <!-- i128 -->
+            <text x="22" y="182" fill="#4A433C">i128 / u128</text>
+            <rect x="120" y="170" width="560" height="18" rx="3" fill="#EAE7DF" stroke="#C6BEAE"/>
+            <text x="120" y="183" fill="#8A8175" font-size="11" dx="6">128</text>
+          </g>
+          <line x1="22" y1="206" x2="698" y2="206" stroke="#D9D3C7"/>
+          <g font-family="JetBrains Mono, monospace" font-size="12.5">
+            <rect x="22" y="224" width="316" height="68" rx="10" fill="#EAE7DF" stroke="#C6BEAE"/>
+            <text x="38" y="250" fill="#334155" font-family="Space Grotesk, sans-serif" font-weight="600">i = signed (can be negative)</text>
+            <text x="38" y="272" fill="#334155" font-family="Space Grotesk, sans-serif" font-weight="600">u = unsigned (zero and up)</text>
+
+            <rect x="358" y="224" width="340" height="68" rx="10" fill="#FBEEE6" stroke="#C2410C"/>
+            <text x="374" y="248" fill="#7C2D12" font-family="Space Grotesk, sans-serif" font-weight="600">usize / isize — pointer-sized</text>
+            <text x="374" y="270" fill="#C2410C" font-size="11">indexing & .len() give you usize</text>
+          </g>
+        </svg>
+        <figcaption><b>i32</b> is the default — <code style="font-family:'JetBrains Mono'">let x = 5;</code> with no other clue is an <code style="font-family:'JetBrains Mono'">i32</code>. <b>usize</b> shows up everywhere as the type for indexing and lengths because it matches the machine's address size.</figcaption>
+      </figure>
+
+      <div class="code code--type"><div class="code__bar"><span class="code__tag tag-type">Type this</span><span class="code__lang">rust</span></div>
+<pre><code class="language-rust">fn main() {
+    let a = 5;                // inferred i32
+    let b: u8 = 255;          // explicit
+    let c = 1_000_000;        // underscores are digit separators
+    println!("{a} {b} {c}");
+}</code></pre></div>
+      <p>Now a behavior that does <em>not</em> exist in JavaScript — <strong>integer overflow is checked in debug builds</strong>:</p>
+      <div class="code code--type"><div class="code__bar"><span class="code__tag tag-type">Type this</span><span class="code__lang">rust</span></div>
+<pre><code class="language-rust">fn main() {
+    let x: u8 = 255;   // max value for u8
+    let y = x + 1;     // overflow!
+    println!("{y}");
+}</code></pre></div>
+      <div class="code code--err"><div class="code__bar"><span class="code__tag tag-err">Output (debug build)</span><span class="code__lang">runtime panic</span></div>
+<pre class="diag"><code>thread 'main' panicked at src/main.rs:3:13:
+attempt to add with overflow</code></pre></div>
+      <p>In JavaScript, <code class="inl">255 + 1</code> is just <code class="inl">256</code> because all numbers are floats. In Rust a <code class="inl">u8</code> literally cannot hold 256, and a debug build <em>panics</em> rather than silently giving a wrong number. (Release builds wrap by default for performance; the debug check is how you catch the bug in development. Explicit methods — <code class="inl">wrapping_add</code>, <code class="inl">checked_add</code>, <code class="inl">saturating_add</code> — exist for when you <em>want</em> a specific behavior.)</p>
+
+      <h4>Floats, booleans, chars</h4>
+      <div class="code code--type"><div class="code__bar"><span class="code__tag tag-type">Type this</span><span class="code__lang">rust</span></div>
+<pre><code class="language-rust">let x = 2.0;        // inferred f64 (the default; like JS `number`)
+let y: f32 = 3.0;   // single precision
+
+let t = true;
+let f: bool = false;
+
+let letter = 'z';   // single quotes = char (a 4-byte Unicode scalar)
+let emoji  = '😻';  // a char can hold an emoji, not just ASCII</code></pre></div>
+      <div class="call call--key"><p class="call__label">Critical delta — no truthiness</p><p>Rust has <strong>no concept of truthy/falsy</strong>. There is no <code class="inl">0</code>-is-falsy or non-empty-string-is-truthy. A condition in an <code class="inl">if</code> <em>must</em> be a <code class="inl">bool</code>.</p></div>
+      <div class="code code--err"><div class="code__bar"><span class="code__tag tag-err">This will fail</span><span class="code__lang">rustc</span></div>
+<pre class="diag"><code>error[E0308]: mismatched types
+  |
+  |     if x {
+  |        ^ expected `bool`, found integer</code></pre></div>
+      <p>In JS, <code class="inl">if (5)</code> is fine (truthy). In Rust you write the actual comparison: <code class="inl">if x != 0</code>. This eliminates a whole genre of truthiness bugs. And repeating the keystone surprise: <strong>single quotes are <code class="inl">char</code>, double quotes are string</strong> — <code class="inl">'a'</code> and <code class="inl">"a"</code> are different types, not interchangeable. Probably the #1 syntactic surprise coming from JS/Python.</p>
+    </section>
+
+    <!-- 2.4 -->
+    <section class="sec" id="s24">
+      <h3><span class="sec__no">2.4</span>Compound types: tuples and arrays</h3>
+      <h4>Tuples</h4>
+      <p>A tuple groups a fixed number of values of <em>possibly different</em> types. TS has them too, but the access syntax differs:</p>
+      <div class="code code--type"><div class="code__bar"><span class="code__tag tag-type">Type this</span><span class="code__lang">rust</span></div>
+<pre><code class="language-rust">fn main() {
+    let person: (&str, i32, bool) = ("Vic", 35, true);
+
+    println!("{}", person.0);   // access by .0 .1 .2  — NOT [0]
+    println!("{}", person.1);   // 35
+
+    let (name, age, active) = person;   // or destructure
+    println!("{name} is {age}, active={active}");
+}</code></pre></div>
+      <ul>
+        <li>You index a tuple with <strong><code class="inl">.0</code>, <code class="inl">.1</code>, <code class="inl">.2</code></strong> — dot-number — not <code class="inl">[0]</code>. Brackets are for arrays/slices. The index must be a literal known at compile time, since each position can be a different type.</li>
+        <li>The <strong>unit type</strong> — an empty tuple <code class="inl">()</code> — is Rust's "no meaningful value," roughly like <code class="inl">void</code>. A function that returns nothing returns <code class="inl">()</code>. (You'll meet it again in §2.5 — it's central to the keystone.)</li>
+      </ul>
+      <h4>Arrays</h4>
+      <p>A Rust array is a <strong>fixed-length</strong> sequence of elements <strong>all of the same type</strong>, stored on the stack:</p>
+      <div class="code code--type"><div class="code__bar"><span class="code__tag tag-type">Type this</span><span class="code__lang">rust</span></div>
+<pre><code class="language-rust">fn main() {
+    let nums: [i32; 5] = [1, 2, 3, 4, 5];   // type is [i32; 5]
+    let zeros = [0; 3];                       // [0, 0, 0]
+
+    println!("{}", nums[0]);    // index with [] — this IS an array
+    println!("{}", nums.len()); // 5
+    println!("{:?}", zeros);    // [0, 0, 0]  — note {:?}
+}</code></pre></div>
+      <p>This is where Rust diverges sharply from JS. A JS array is a growable, heterogeneous list. A Rust array (<code class="inl">[T; N]</code>) is <strong>fixed-length</strong> (the length <code class="inl">N</code> is part of the type — <code class="inl">[i32; 5]</code> and <code class="inl">[i32; 6]</code> are <em>different types</em>, you can't push), <strong>homogeneous</strong>, and <strong>stack-allocated</strong>.</p>
+
+      <figure class="fig">
+        <svg viewBox="0 0 720 300" role="img" aria-label="A fixed array lives contiguously on the stack; a Vec is a handle on the stack pointing to growable heap storage">
+          <!-- array / stack -->
+          <text x="24" y="30" font-family="Space Grotesk, sans-serif" font-size="14" font-weight="600" fill="#334155">[i32; 5] — fixed · stack</text>
+          <g font-family="JetBrains Mono, monospace" font-size="13" fill="#211C18">
+            <rect x="24"  y="46" width="52" height="46" fill="#EAE7DF" stroke="#C6BEAE"/><text x="50" y="74" text-anchor="middle">1</text>
+            <rect x="76"  y="46" width="52" height="46" fill="#EAE7DF" stroke="#C6BEAE"/><text x="102" y="74" text-anchor="middle">2</text>
+            <rect x="128" y="46" width="52" height="46" fill="#EAE7DF" stroke="#C6BEAE"/><text x="154" y="74" text-anchor="middle">3</text>
+            <rect x="180" y="46" width="52" height="46" fill="#EAE7DF" stroke="#C6BEAE"/><text x="206" y="74" text-anchor="middle">4</text>
+            <rect x="232" y="46" width="52" height="46" fill="#EAE7DF" stroke="#C6BEAE"/><text x="258" y="74" text-anchor="middle">5</text>
+          </g>
+          <text x="24" y="116" font-family="JetBrains Mono, monospace" font-size="11" fill="#8A8175">length is baked into the type — cannot grow</text>
+
+          <!-- vec / heap -->
+          <text x="24" y="172" font-family="Space Grotesk, sans-serif" font-size="14" font-weight="600" fill="#C2410C">Vec&lt;T&gt; — growable · heap (Week 6)</text>
+          <g font-family="JetBrains Mono, monospace" font-size="11">
+            <rect x="24" y="188" width="180" height="58" rx="8" fill="#FBEEE6" stroke="#C2410C"/>
+            <text x="114" y="206" text-anchor="middle" fill="#7C2D12" font-family="Space Grotesk, sans-serif" font-weight="600" font-size="12">handle (stack)</text>
+            <text x="40" y="226" fill="#7C2D12">ptr</text><text x="98" y="226" fill="#7C2D12">len</text><text x="150" y="226" fill="#7C2D12">cap</text>
+            <line x1="40" y1="232" x2="40" y2="240" stroke="#C2410C"/>
+          </g>
+          <path d="M44 240 C 44 268, 360 268, 392 246" stroke="#C2410C" stroke-width="1.6" fill="none" marker-end="url(#arrowR)"/>
+          <g font-family="JetBrains Mono, monospace" font-size="13" fill="#211C18">
+            <rect x="396" y="200" width="46" height="44" fill="#fff" stroke="#C2410C"/><text x="419" y="227" text-anchor="middle">1</text>
+            <rect x="442" y="200" width="46" height="44" fill="#fff" stroke="#C2410C"/><text x="465" y="227" text-anchor="middle">2</text>
+            <rect x="488" y="200" width="46" height="44" fill="#fff" stroke="#C2410C"/><text x="511" y="227" text-anchor="middle">3</text>
+            <rect x="534" y="200" width="46" height="44" fill="#fff" stroke="#C2410C" stroke-dasharray="3 3"/><text x="557" y="227" text-anchor="middle" fill="#C2410C">+</text>
+          </g>
+          <text x="640" y="227" font-family="Space Grotesk, sans-serif" font-size="11" fill="#C2410C">grows</text>
+        </svg>
+        <figcaption>When you think "JavaScript array," the Rust equivalent is usually <b>Vec&lt;T&gt;</b> (Week 6), not <b>[T; N]</b>. Arrays are for a fixed count known at compile time — the 12 months, the RGB channels of a color.</figcaption>
+      </figure>
+
+      <p>Indexing is bounds-checked — reading past the end <strong>panics</strong> with a precise message, where JS would silently give <code class="inl">undefined</code>. And note: there is <strong>no <code class="inl">undefined</code> in Rust at all</strong> — the absence of a value is modeled explicitly with <code class="inl">Option</code> (Week 3), one of the best things about the language.</p>
+      <div class="call call--note"><p class="call__label">Aside — {} vs {:?}</p><p><code class="inl">{}</code> uses the <code class="inl">Display</code> trait (human-facing) and works for numbers and strings. <code class="inl">{:?}</code> uses <code class="inl">Debug</code> (developer-facing, "show the structure") and works for arrays, tuples, and your own types once you derive <code class="inl">Debug</code>. Rule of thumb: if <code class="inl">{}</code> errors with "doesn't implement <code class="inl">Display</code>," try <code class="inl">{:?}</code>. There's also <code class="inl">{:#?}</code> for pretty multi-line output. You'll understand <em>why</em> this split exists when you learn traits in Week 5.</p></div>
+    </section>
+
+    <!-- 2.5 -->
+    <section class="sec" id="s25">
+      <h3><span class="sec__no">2.5</span>Functions &amp; the keystone: expressions vs statements</h3>
+      <p>The most important section of Day 2. If you take one thing from today, take this.</p>
+      <div class="code code--type"><div class="code__bar"><span class="code__tag tag-type">Type this</span><span class="code__lang">rust</span></div>
+<pre><code class="language-rust">fn add(a: i32, b: i32) -> i32 {
+    a + b
+}
+
+fn main() {
+    let sum = add(3, 4);
+    println!("{sum}");   // 7
+}</code></pre></div>
+      <p>Deltas from TS:</p>
+      <ul>
+        <li><strong><code class="inl">fn</code></strong>, not <code class="inl">function</code> or arrow syntax.</li>
+        <li><strong><code class="inl">snake_case</code></strong> for functions and variables, not <code class="inl">camelCase</code> — <code class="inl">add_two_numbers</code>, not <code class="inl">addTwoNumbers</code>. (Types/traits use <code class="inl">PascalCase</code>; constants use <code class="inl">SCREAMING_SNAKE_CASE</code>. Internalize these three now and Clippy will mostly leave you alone.)</li>
+        <li><strong>Parameter types are mandatory.</strong> There's no inference across function boundaries — the signature is a hard contract. Return type comes after <code class="inl">-></code>.</li>
+        <li><strong>No declaration-order requirement</strong> — <code class="inl">main</code> can call <code class="inl">add</code> defined above or below it.</li>
+      </ul>
+      <p>Now the big idea. <strong>Rust is an expression-based language.</strong> Almost everything <em>evaluates to a value</em>. This is the deep reason <code class="inl">add</code> above has no <code class="inl">return</code> and no semicolon on its last line.</p>
+      <ul>
+        <li>A <strong>statement</strong> performs an action and returns no value. <code class="inl">let x = 5;</code> is a statement.</li>
+        <li>An <strong>expression</strong> evaluates to a value. <code class="inl">5 + 3</code>, a function call, and a block <code class="inl">{ … }</code> are all expressions.</li>
+      </ul>
+      <p>The crucial mechanic: <strong>a block <code class="inl">{ }</code> is an expression that evaluates to the value of its last expression — provided that last line has no semicolon.</strong></p>
+
+      <figure class="fig">
+        <svg viewBox="0 0 720 470" role="img" aria-label="A block with no trailing semicolon evaluates to its last expression; adding a semicolon makes it evaluate to unit">
+          <!-- TOP: no semicolon -->
+          <text x="24" y="30" font-family="Space Grotesk, sans-serif" font-size="15" font-weight="700" fill="#15803D">NO semicolon  →  value flows out</text>
+          <rect x="24" y="44" width="300" height="150" rx="12" fill="#1C1917"/>
+          <g font-family="JetBrains Mono, monospace" font-size="14" fill="#E7E2DB">
+            <text x="44" y="78">let y = {</text>
+            <text x="60" y="104">let a = 3;</text>
+            <text x="60" y="130">let b = 4;</text>
+            <text x="60" y="160" fill="#86efac" font-weight="700">a + b</text>
+            <text x="160" y="160" fill="#7f766b" font-size="11.5">← no ;</text>
+            <text x="44" y="186">};</text>
+          </g>
+          <path d="M324 150 C 380 150, 400 112, 452 112" stroke="#15803D" stroke-width="2" fill="none" marker-end="url(#arrowR)"/>
+          <rect x="454" y="86" width="120" height="52" rx="10" fill="#E7F3EA" stroke="#15803D" stroke-width="2"/>
+          <text x="514" y="112" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="20" font-weight="700" fill="#15803D">7</text>
+          <text x="514" y="131" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" fill="#15803D">i32</text>
+          <text x="592" y="116" font-family="Space Grotesk, sans-serif" font-size="12.5" fill="#334155">y = 7</text>
+
+          <line x1="24" y1="232" x2="696" y2="232" stroke="#D9D3C7"/>
+
+          <!-- BOTTOM: with semicolon -->
+          <text x="24" y="268" font-family="Space Grotesk, sans-serif" font-size="15" font-weight="700" fill="#B91C1C">WITH semicolon  →  value discarded</text>
+          <rect x="24" y="282" width="300" height="150" rx="12" fill="#1C1917"/>
+          <g font-family="JetBrains Mono, monospace" font-size="14" fill="#E7E2DB">
+            <text x="44" y="316">let y = {</text>
+            <text x="60" y="342">let a = 3;</text>
+            <text x="60" y="368">let b = 4;</text>
+            <text x="60" y="398" fill="#fca5a5" font-weight="700">a + b;</text>
+            <text x="160" y="398" fill="#fca5a5" font-size="11.5">← the ; kills it</text>
+            <text x="44" y="424">};</text>
+          </g>
+          <path d="M324 388 C 380 388, 400 360, 452 360" stroke="#B91C1C" stroke-width="2" fill="none" marker-end="url(#arrowR)"/>
+          <rect x="454" y="334" width="120" height="52" rx="10" fill="#FCEEEC" stroke="#B91C1C" stroke-width="2"/>
+          <text x="514" y="360" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="18" font-weight="700" fill="#B91C1C">()</text>
+          <text x="514" y="379" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" fill="#B91C1C">unit — nothing</text>
+          <text x="592" y="356" font-family="Space Grotesk, sans-serif" font-size="12.5" fill="#B91C1C">type</text>
+          <text x="592" y="372" font-family="Space Grotesk, sans-serif" font-size="12.5" fill="#B91C1C">mismatch</text>
+        </svg>
+        <figcaption>The semicolon turns an <b>expression</b> (produces a value) into a <b>statement</b> (discards it). With nothing left to be the block's value, the block becomes <b>()</b> — unit, "nothing."</figcaption>
+      </figure>
+
+      <div class="code code--type"><div class="code__bar"><span class="code__tag tag-type">Type this — block evaluates to 7</span><span class="code__lang">rust</span></div>
+<pre><code class="language-rust">fn main() {
+    let y = {
+        let a = 3;
+        let b = 4;
+        a + b        // NO semicolon — this is the block's value
+    };
+    println!("{y}");   // 7
+}</code></pre></div>
+      <p>Now add a semicolon to that last line and watch the keystone error — the same one from the hero:</p>
+      <div class="code code--err"><div class="code__bar"><span class="code__tag tag-err">Error — the keystone</span><span class="code__lang">rustc</span></div>
+<pre class="diag"><code>error[E0308]: mismatched types
+  |
+  |     let y = {
+  |  _____________^
+  | |         let a = 3;
+  | |         let b = 4;
+  | |         a + b;
+  | |         -    - help: remove this semicolon to return this value
+  | |     };
+  | |_____^ expected integer, found `()`</code></pre></div>
+      <p>The semicolon turned <code class="inl">a + b</code> from an expression-that-produces-a-value into a statement-that-discards-it. With nothing left, the block evaluates to <code class="inl">()</code>, so you tried to bind <code class="inl">()</code> to <code class="inl">y</code>. The compiler even tells you the fix: <em>"remove this semicolon to return this value."</em></p>
+      <p>This is why functions look the way they do. A function body is a block; the block's value is its last expression with no semicolon; that becomes the return value. <strong>You don't write <code class="inl">return</code> for the normal case</strong> — you leave the value as the final expression. <code class="inl">return</code> is reserved for <em>early</em> returns:</p>
+      <div class="code code--type"><div class="code__bar"><span class="code__tag tag-type">Type this</span><span class="code__lang">rust</span></div>
+<pre><code class="language-rust">fn describe(n: i32) -> &'static str {
+    if n < 0 {
+        return "negative";   // EARLY return: needs `return` and `;`
+    }
+    "non-negative"           // normal final value: no `return`, no `;`
+}</code></pre></div>
+      <p>(Ignore <code class="inl">&'static str</code> for now — "a string literal that lives the whole program." Lifetimes are Week 4. Focus on the <code class="inl">return</code> vs final-expression contrast.)</p>
+      <h4>if is an expression too</h4>
+      <div class="code code--type"><div class="code__bar"><span class="code__tag tag-type">Type this</span><span class="code__lang">rust</span></div>
+<pre><code class="language-rust">fn main() {
+    let condition = true;
+    let number = if condition { 5 } else { 6 };   // Rust's "ternary"
+    println!("{number}");   // 5
+}</code></pre></div>
+      <p>No <code class="inl">? :</code> ternary exists in Rust — you don't need one, because <code class="inl">if/else</code> already evaluates to a value. Both branches must produce the <em>same type</em>. This is genuinely different from TS, where <code class="inl">if</code> is a statement. In Rust, <code class="inl">if</code>, <code class="inl">match</code> (Week 3), blocks, and loops can all produce values. Once this clicks, a lot of Rust idioms stop looking weird.</p>
+    </section>
+
+    <!-- 2.6 -->
+    <section class="sec" id="s26">
+      <h3><span class="sec__no">2.6</span>Apply it: exercises &amp; the day's challenge</h3>
+      <h4>Rustlings: variables, functions, if</h4>
+      <div class="code code--type"><div class="code__bar"><span class="code__tag tag-type">Install &amp; run (outside syntax-delta, e.g. ~/code)</span><span class="code__lang">bash</span></div>
+<pre><code class="language-bash">cargo install rustlings
+cd ~/code
+rustlings init
+cd rustlings
+rustlings            # watch mode — re-checks as you save</code></pre></div>
+      <p>Work through exactly these three sets today — they map 1:1 onto what you just learned. For each, read the failing compiler message <em>first</em>, form a hypothesis, then fix it. Only after fixing, read the file's top comment to confirm. Do <strong>not</strong> look up solutions.</p>
+      <ul class="checklist">
+        <li><span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg></span><span class="ctext"><code>variables</code> — drills <code>let</code>, <code>mut</code>, <code>const</code>, shadowing, annotations (§2.1–2.3)</span></li>
+        <li><span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg></span><span class="ctext"><code>functions</code> — parameters, return types, and the semicolon/expression rules (§2.5). At least one bug is a stray semicolon — <em>recognize it</em></span></li>
+        <li><span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg></span><span class="ctext"><code>if</code> — <code>if</code>-as-expression and the no-truthiness rule (§2.3)</span></li>
+      </ul>
+      <h4>Synthesis challenge — a tiny "stats" function</h4>
+      <p>Back in <code class="inl">syntax-delta</code>, fill in the bodies yourself — no AI. It exercises functions, tuples, arrays, expressions, and <code class="inl">if</code>-as-expression all at once.</p>
+      <div class="code code--type"><div class="code__bar"><span class="code__tag tag-type">Complete the bodies yourself</span><span class="code__lang">rust</span></div>
+<pre><code class="language-rust">fn main() {
+    let readings = [23, 19, 31, 17, 28, 22];
+
+    let (min, max) = min_max(readings);
+    let avg = average(readings);
+
+    println!("min = {min}, max = {max}, avg = {avg}");
+    println!("range is {}", classify_range(max - min));
+}
+
+// Return BOTH smallest and largest as a tuple. Param [i32; 6] -> (i32, i32).
+// A `for` loop with `mut` accumulators is fine.
+fn min_max(values: [i32; 6]) -> (i32, i32) {
+    // your code here
+}
+
+// Return the average as f64. Cast with `value as f64` (quick-and-dirty cast).
+fn average(values: [i32; 6]) -> f64 {
+    // your code here
+}
+
+// "tight" (&lt;10), "moderate" (&lt;20), else "wide". Use if-as-expression.
+fn classify_range(range: i32) -> &'static str {
+    // your code here
+}</code></pre></div>
+      <p>Constraints that make it count: no <code class="inl">return</code> except for genuine early returns; the last line of each function is a bareword expression with <strong>no semicolon</strong> — feel that in your fingers; when it doesn't compile, predict the fix from today's lecture before applying it.</p>
+      <div class="call call--why"><p class="call__label">AI rule for this challenge</p><p>If you're stuck &gt;15 minutes on a <em>concept</em> (not a typo), it's legitimate to ask an AI to <em>explain the concept</em> ("why does the compiler say my function returns <code class="inl">()</code>?") — but never to write the function body. Your hands write this code.</p></div>
+      <div class="code code--type"><div class="code__bar"><span class="code__tag tag-type">Commit your work</span><span class="code__lang">bash</span></div>
+<pre><code class="language-bash">cd ~/code/rust-journey
+git add -A
+git commit -m "Week 1 Day 2: syntax delta + rustlings variables/functions/if"
+git push</code></pre></div>
+    </section>
+
+    <!-- 2.7 -->
+    <section class="sec" id="s27">
+      <h3><span class="sec__no">2.7</span>Day 2 checkpoint</h3>
+      <p>You're done when you can, <strong>without notes</strong>:</p>
+      <ul class="checklist">
+        <li><span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg></span><span class="ctext">Explain why immutable is the default and what <code>mut</code> opts into</span></li>
+        <li><span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg></span><span class="ctext">Explain how shadowing differs from mutation, and the one thing it does that <code>mut</code> can't (change type)</span></li>
+        <li><span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg></span><span class="ctext">Say why <code>i32</code>/<code>u8</code>/<code>usize</code> exist and which one <code>.len()</code> returns</span></li>
+        <li><span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg></span><span class="ctext">Explain debug-build integer overflow and why it's a feature</span></li>
+        <li><span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg></span><span class="ctext">State the no-truthiness rule and rewrite JS <code>if (x)</code> into valid Rust</span></li>
+        <li><span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg></span><span class="ctext">Explain <code>'a'</code> vs <code>"a"</code>, and array <code>[T; N]</code> vs <code>Vec&lt;T&gt;</code> (which maps to a JS array)</span></li>
+        <li><span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg></span><span class="ctext"><strong>Explain precisely what a trailing semicolon does to a block's last line, and why removing it makes a function return a value</strong> — the keystone</span></li>
+      </ul>
+      <div class="selftest">
+        <h4>Self-test — close the doc</h4>
+        <ol>
+          <li>Without running it, what does <code class="inl">let y = { let n = 10; n * 2 };</code> bind <code class="inl">y</code> to, and why? Now add a semicolon after <code class="inl">n * 2</code> — what is <code class="inl">y</code>, and what type?</li>
+          <li>Your TS brain writes <code class="inl">if (count) { … }</code>. Why won't that compile, and what should you write?</li>
+          <li>You want to take a <code class="inl">String</code> of input and end up with the same variable name holding the parsed integer. Which feature lets you do that, and why can't <code class="inl">mut</code> alone achieve it?</li>
+        </ol>
+      </div>
+      <p style="color:var(--ink-soft);font-style:italic">If those three are easy, Day 2 is yours. Tomorrow: control flow in depth and your first real encounter with <code class="inl">match</code>.</p>
+    </section>
+  </article>
+
+  <hr class="rule">
+
+  <!-- ===================================================== APPENDIX -->
+  <section class="appendix" id="appendix">
+    <h2>Quick reference — Days 1–2</h2>
+    <h3 style="margin-top:34px"><span class="sec__no">A</span>Cargo commands</h3>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Command</th><th>Use</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">cargo new &lt;name&gt;</td><td>Scaffold a project (also <code>git init</code>s)</td></tr>
+          <tr><td class="mono">cargo check</td><td>Fast type/borrow check, no binary — your inner loop</td></tr>
+          <tr><td class="mono">cargo build / --release</td><td>Compile (debug / optimized)</td></tr>
+          <tr><td class="mono">cargo run</td><td>Build + run</td></tr>
+          <tr><td class="mono">cargo test</td><td>Run tests</td></tr>
+          <tr><td class="mono">cargo fmt / --check</td><td>Format / check-only (CI)</td></tr>
+          <tr><td class="mono">cargo clippy / -- -D warnings</td><td>Lint / fail on warnings (CI)</td></tr>
+          <tr><td class="mono">cargo add &lt;crate&gt;</td><td>Add a dependency (built in since 1.62)</td></tr>
+          <tr><td class="mono">cargo doc --open</td><td>Build &amp; open docs</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 style="margin-top:46px"><span class="sec__no">B</span>Syntax deltas from TypeScript</h3>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Concept</th><th>TypeScript</th><th>Rust</th></tr></thead>
+        <tbody>
+          <tr><td>Default binding</td><td class="mono">const</td><td class="mono">let</td></tr>
+          <tr><td>Reassignable</td><td class="mono">let</td><td class="mono">let mut</td></tr>
+          <tr><td>Redeclare same name</td><td>error</td><td>shadowing (a feature)</td></tr>
+          <tr><td>Number type</td><td>one <code>number</code></td><td><code>i8…i128</code>, <code>u8…u128</code>, <code>usize</code>, <code>f32/f64</code></td></tr>
+          <tr><td>Truthiness</td><td>yes (<code>if (5)</code>)</td><td>none (<code>if</code> needs a real <code>bool</code>)</td></tr>
+          <tr><td>Char vs string</td><td>both ok</td><td><code>'a'</code> is <code>char</code>, <code>"a"</code> is <code>&amp;str</code></td></tr>
+          <tr><td>Growable list</td><td>array</td><td><code>Vec&lt;T&gt;</code> (not <code>[T; N]</code>)</td></tr>
+          <tr><td>Tuple index</td><td class="mono">t[0]</td><td class="mono">t.0</td></tr>
+          <tr><td>Missing value</td><td><code>undefined</code>/<code>null</code></td><td><code>Option&lt;T&gt;</code> (no <code>undefined</code>)</td></tr>
+          <tr><td>Ternary</td><td class="mono">c ? a : b</td><td class="mono">if c { a } else { b }</td></tr>
+          <tr><td>Return last value</td><td class="mono">return x;</td><td>last line, no semicolon</td></tr>
+          <tr><td>Naming</td><td class="mono">camelCase</td><td class="mono">snake_case</td></tr>
+          <tr><td>Overflow</td><td>wraps (floats)</td><td>panics in debug</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="call call--key" style="margin-top:40px">
+      <p class="call__label">The keystone rule</p>
+      <p>A block <code class="inl">{ }</code> evaluates to its last expression <em>if that line has no semicolon</em>. Add a semicolon and the value becomes <code class="inl">()</code>. Functions return their final expression the same way — no <code class="inl">return</code> needed except for early exits.</p>
+    </div>
+
+    <footer class="end">
+      <p><b>Rust Journey · Week 1 · Days 1–2.</b> Type every line. Read every error. Commit at the end of each session. — Next: Day 3, control flow &amp; your first <code class="inl">match</code>.</p>
+    </footer>
+  </section>
+
+  </main>
+</div>
+
+<!-- highlight.js -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/rust.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/bash.min.js"></script>
+<script>
+(function(){
+  // ---- syntax highlight (skip rustc diagnostics) ----
+  function hl(){
+    if(!window.hljs) return;
+    document.querySelectorAll('pre:not(.diag) > code[class*="language-"]').forEach(function(el){
+      try{ window.hljs.highlightElement(el); }catch(e){}
+    });
+  }
+  hl();
+
+  // ---- paint rustc diagnostics ----
+  function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+  function paintDiagnostics(){
+    document.querySelectorAll('pre.diag > code').forEach(function(code){
+      var raw = code.textContent.replace(/\s+$/,'');
+      var out = raw.split('\n').map(function(line){
+        var e = esc(line);
+        if(/^error/.test(line))            return '<span class="d-err">'+e+'</span>';
+        if(/^warning/.test(line))          return '<span class="d-warn">'+e+'</span>';
+        if(/^\s*help:/.test(line))         return '<span class="d-help">'+e+'</span>';
+        if(/^\s*-->/.test(line))           return '<span class="d-loc">'+e+'</span>';
+        // gutter lines: "  |", "2 |", "  | |   ..."
+        if(/^\s*\d*\s*\|/.test(line)){
+          // color leading "<num> |" or "|"
+          e = e.replace(/^(\s*)(\d+)?(\s*\|)/, function(m,a,b,c){
+            return a+'<span class="d-gut">'+(b||'')+c+'</span>';
+          });
+          // color carets / underlines
+          e = e.replace(/(\^+|\++|_{2,}|(?:\s)-+(?=\s|$))/g, function(m){
+            return '<span class="d-caret">'+m+'</span>';
+          });
+          // inline help on a gutter line
+          e = e.replace(/(help:[^<]*)$/, '<span class="d-help">$1</span>');
+          return e;
+        }
+        return e;
+      }).join('\n');
+      code.innerHTML = out;
+    });
+  }
+  paintDiagnostics();
+
+  // ---- checklist toggle ----
+  document.querySelectorAll('.checklist li').forEach(function(li){
+    li.setAttribute('role','button');
+    li.setAttribute('tabindex','0');
+    function toggle(){ li.classList.toggle('done'); }
+    li.addEventListener('click', toggle);
+    li.addEventListener('keydown', function(ev){
+      if(ev.key===' '||ev.key==='Enter'){ ev.preventDefault(); toggle(); }
+    });
+  });
+
+  // ---- scroll progress + reduced motion ----
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var bar = document.getElementById('progress');
+  function onScroll(){
+    var h = document.documentElement;
+    var max = h.scrollHeight - h.clientHeight;
+    var p = max>0 ? (h.scrollTop/max)*100 : 0;
+    bar.style.width = p+'%';
+  }
+  onScroll();
+  window.addEventListener('scroll', onScroll, {passive:true});
+
+  // ---- TOC active-section highlighting ----
+  var links = Array.prototype.slice.call(document.querySelectorAll('.toc a[href^="#"]'));
+  var map = {};
+  links.forEach(function(a){ var id=a.getAttribute('href').slice(1); map[id]=a; });
+  var targets = Object.keys(map).map(function(id){return document.getElementById(id);}).filter(Boolean);
+  if('IntersectionObserver' in window){
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if(en.isIntersecting){
+          links.forEach(function(l){l.classList.remove('active');});
+          var a = map[en.target.id]; if(a) a.classList.add('active');
+        }
+      });
+    }, {rootMargin:'-10% 0px -80% 0px', threshold:0});
+    targets.forEach(function(t){io.observe(t);});
+  }
+
+  // ---- gentle section reveal (respect reduced motion) ----
+  if(!reduce && 'IntersectionObserver' in window){
+    var reveal = document.querySelectorAll('section.sec, figure.fig, .code, .call, .selftest');
+    reveal.forEach(function(el){ el.style.opacity='0'; el.style.transform='translateY(10px)'; el.style.transition='opacity .5s ease, transform .5s ease'; });
+    var ro = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if(en.isIntersecting){ en.target.style.opacity='1'; en.target.style.transform='none'; ro.unobserve(en.target); }
+      });
+    }, {rootMargin:'0px 0px -8% 0px', threshold:0.04});
+    reveal.forEach(function(el){ro.observe(el);});
+  }
+})();
+</script>
+</body>
+</html>
